@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://dheeraj-1103.github.io/sitemap.xml
