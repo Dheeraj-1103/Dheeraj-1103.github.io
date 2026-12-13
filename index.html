@@ -587,6 +587,13 @@ html:not(.dark) #panelCyber .tilt::after{background:radial-gradient(420px circle
 .stat:first-child{padding-left:0}.stat:last-child{border-right:0}
 a.stat{display:block;color:inherit;text-decoration:none}
 @media(max-width:760px){.stats{grid-template-columns:1fr 1fr}.stat:nth-child(n){padding-left:clamp(14px,2vw,28px);border-right:1px solid var(--line);border-bottom:0}.stat:nth-child(odd){padding-left:0}.stat:nth-child(2n){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+/* touch-friendly motion: staggered scroll entrances, tap wave, press feedback */
+.pre-in{opacity:0;translate:0 30px;transition:opacity .9s cubic-bezier(.16,1,.3,1) var(--d,0s),translate .9s cubic-bezier(.16,1,.3,1) var(--d,0s)}
+.pre-in.in{opacity:1;translate:none}
+.hero-name.wave span:first-child .ch{animation:wv .8s cubic-bezier(.3,0,.2,1) calc(var(--i)*45ms),flashC 1.1s ease calc(var(--i)*45ms)}
+.hero-name.wave span:nth-child(2) .ch{animation:wv .8s cubic-bezier(.3,0,.2,1) calc(var(--i)*45ms),flashS 1.1s ease calc(var(--i)*45ms)}
+@keyframes wv{40%{translate:0 -.14em;scale:1.06}}
+@media(hover:none){a,button,[role=tab],.proj-row{-webkit-tap-highlight-color:transparent}.proj-row:active{background:rgba(var(--acc-rgb,255,75,31),.14)}.stat:active{background:linear-gradient(180deg,rgba(var(--ai-rgb),.12),transparent)}button:active,.mag-btn:active,a.btn:active{scale:.97}}
 @media(prefers-reduced-motion:reduce){.lb,#dust,.flare{display:none}.hud i{animation:none}body:not(.ready) #top h1{opacity:1}body.ready #top h1{animation:none}}
 @media(prefers-reduced-motion:reduce){body::after,.shafts,#pre b,#pre i::after{animation:none!important}.reveal-block{filter:none!important}.tilt{transform:none!important}#pre{display:none}}
 </style>
@@ -1906,6 +1913,11 @@ const bn=document.querySelector('.bigname');if(bn)new IntersectionObserver(es=>b
 if(cu)document.addEventListener('pointerover',e=>{if(e.pointerType=='touch'||!e.target.closest)return;let l='';for(const[s,t]of lbl)if(e.target.closest(s)){l=t;break}l?cu.dataset.l=l:cu.removeAttribute('data-l')});
 const tt=document.createElement('button');tt.className='totop';tt.type='button';tt.setAttribute('aria-label','Back to top');tt.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';document.body.append(tt);
 tt.onclick=()=>scrollTo({top:0,behavior:rm?'auto':'smooth'});addEventListener('scroll',()=>tt.classList.toggle('show',scrollY>innerHeight*.8),{passive:true})}
+{const sel='#aiProjectsContainer>*,#cyProjectsContainer>*,#experienceRail>*,#aiSkillsContainer>*,#cySkillsContainer>*,.stat';
+if(!rm){document.querySelectorAll(sel).forEach(e=>{const k=[...e.parentElement.children].indexOf(e);e.style.setProperty('--d',Math.min(k,6)*90+'ms');e.classList.add('pre-in')});
+const io2=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io2.unobserve(x.target)}}),{threshold:.15,rootMargin:'0px 0px -6% 0px'});document.querySelectorAll('.pre-in').forEach(e=>io2.observe(e));
+const nm2=document.querySelector('.hero-name'),tp=$('#top');let wt;if(nm2&&tp)tp.addEventListener('pointerdown',e=>{if(e.target.closest('a,button'))return;nm2.classList.remove('wave');void nm2.offsetWidth;nm2.classList.add('wave');clearTimeout(wt);wt=setTimeout(()=>nm2.classList.remove('wave'),1700)});
+if(matchMedia('(pointer:coarse)').matches){const fl2=$('.flare');if(fl2)addEventListener('scroll',()=>fl2.style.setProperty('--fy',(innerHeight*.25+(scrollY*.35)%(innerHeight*.55))+'px'),{passive:true})}}}
 const cur=$("#cur");let cx=0,cy=0,px=0,py=0,run=0;
 function mv(){cx+=(px-cx)*.18;cy+=(py-cy)*.18;cur.style.transform=`translate(${cx}px,${cy}px)`;run=(Math.abs(px-cx)+Math.abs(py-cy)>.3)?requestAnimationFrame(mv):0}
 const sel="a,button,summary,[role=tab],.tilt,.mag-btn";
